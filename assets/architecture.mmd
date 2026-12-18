@@ -1,0 +1,27 @@
+flowchart TB
+    A["Vehicle claims CSV"] --> B["Target auto-detect"]
+    subgraph Preprocessing
+        direction LR
+        B --> C["Mode / median impute"]
+        C --> D["LabelEncoder"]
+        D --> E["Stratified 80/20 split"]
+        E --> F["StandardScaler"]
+    end
+    subgraph Training
+        direction LR
+        F --> G["SMOTE oversampling"]
+        G --> H["10 classifiers"]
+    end
+    subgraph Evaluation
+        direction LR
+        F --> T["Held-out test set"]
+        H --> I["ROC-AUC ranking"]
+        T --> I
+        I --> J["Best: LightGBM"]
+        J --> K["Threshold sweep"]
+    end
+    subgraph Serving
+        direction LR
+        J --> L["fraud_detector.pkl"]
+        L --> M["predict_fraud()"]
+    end
